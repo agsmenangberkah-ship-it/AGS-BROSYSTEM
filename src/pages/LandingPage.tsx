@@ -21,11 +21,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="flex items-center gap-4">
                 <SchoolLogo size="lg" />
                 <div>
-                  <p className="text-xs font-bold tracking-wider text-blue-800 sm:text-sm">
-                    {SCHOOL_INFO.schoolName}
+                  <p className="text-xs font-bold tracking-wider text-teal-800 sm:text-sm">
+                    {SCHOOL_INFO.subtitle}
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">
-                    {SCHOOL_INFO.location} · Jawa Barat
+                    {SCHOOL_INFO.gatewayTagline}
                   </p>
                 </div>
               </div>
@@ -34,19 +34,19 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 {SCHOOL_INFO.appName}
               </h1>
 
-              <p className="mt-2 text-lg font-semibold text-blue-700 sm:text-xl">
+              <p className="mt-2 text-lg font-semibold text-teal-700 sm:text-xl">
                 {SCHOOL_INFO.subtitle}
               </p>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Gateway keamanan ujian berbasis Google Form untuk lingkungan sekolah.
+                Gateway keamanan ujian berbasis web untuk Google Form, Microsoft Forms, Web Exam, dan LMS sekolah.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={() => onNavigate('/admin')}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-blue-700 px-7 py-3 text-sm font-bold tracking-wide text-white shadow-xs transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:w-auto sm:text-base whitespace-nowrap"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-teal-700 px-7 py-3 text-sm font-bold tracking-wide text-white shadow-xs transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:w-auto sm:text-base whitespace-nowrap"
                 >
                   PANITIA / GURU
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -59,7 +59,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-7">
                 <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 text-white">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B1F2A] text-teal-300">
                       <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div>
@@ -75,20 +75,20 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
                 <ol className="mt-5 space-y-4">
                   <li className="flex items-start gap-3.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-100 text-xs font-bold text-blue-800 tabular-nums">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-100 text-xs font-bold text-teal-900 tabular-nums">
                       1
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-slate-900">
-                        Isi identitas & link Google Form
+                        Isi identitas &amp; link ujian
                       </p>
                       <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-                        Tentukan nama ujian, tingkat VII–IX, kelas peserta, dan durasi pengerjaan.
+                        Tentukan nama ujian, jenjang (SD/SMP/SMA/SMK), tingkat, kelas/rombel peserta, sumber ujian, dan durasi pengerjaan.
                       </p>
                     </div>
                   </li>
                   <li className="flex items-start gap-3.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-100 text-xs font-bold text-blue-800 tabular-nums">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-100 text-xs font-bold text-teal-900 tabular-nums">
                       2
                     </span>
                     <div>
@@ -101,12 +101,12 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                     </div>
                   </li>
                   <li className="flex items-start gap-3.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-100 text-xs font-bold text-amber-900 tabular-nums">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-900 text-xs font-bold text-teal-300 tabular-nums">
                       3
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-slate-900">
-                        Bagikan Secure Exam Link & QR Code
+                        Bagikan Secure Exam Link &amp; QR Code
                       </p>
                       <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
                         Salin tautan, unduh gambar QR, atau cetak lembar QR untuk ruang ujian.
@@ -116,9 +116,9 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 </ol>
 
                 <div className="mt-6 border-t border-slate-200/80 pt-4 text-xs text-slate-500">
-                  Subdomain target:{' '}
-                  <span className="font-mono font-semibold text-slate-700">
-                    secure.smpn1tjssmd.sch.id
+                  Identitas keamanan:{' '}
+                  <span className="font-semibold text-teal-800">
+                    {SCHOOL_INFO.subtitle}
                   </span>
                 </div>
               </div>
@@ -130,7 +130,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <section aria-label="Keunggulan sistem" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
                 <DatabaseZap className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mt-4 text-base font-bold text-slate-900">
@@ -142,26 +142,26 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
                 <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mt-4 text-base font-bold text-slate-900">
-                Berbasis Google Form
+                Mendukung Semua Link Ujian
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Terintegrasi langsung dengan tautan Google Form yang telah disiapkan guru, sehingga pencatatan jawaban tetap berada di akun sekolah.
+                Terintegrasi dengan Google Form, Microsoft Forms, Web Exam, maupun LMS sehingga pencatatan jawaban tetap berada di sistem pilihan Anda.
               </p>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-800">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-[#0B1F2A]">
                 <Globe className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mt-4 text-base font-bold text-slate-900">
-                Siap digunakan di subdomain sekolah
+                Ringan &amp; Siap di Berbagai Perangkat
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Dibangun sebagai aplikasi web statis ringan untuk hosting cPanel Apache dengan deteksi domain otomatis.
+                Dibangun sebagai aplikasi web statis ringan dengan proteksi AGS-Bro System Secure yang nyaman diakses dari smartphone maupun desktop.
               </p>
             </div>
           </div>
@@ -170,11 +170,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <p className="font-medium text-slate-600">
-            {SCHOOL_INFO.schoolNameTitle}, {SCHOOL_INFO.location}
+          <p className="font-semibold text-slate-700">
+            {SCHOOL_INFO.appName}
           </p>
           <p>
-            {SCHOOL_INFO.appName} · {SCHOOL_INFO.subtitle}
+            {SCHOOL_INFO.subtitle} · {SCHOOL_INFO.gatewayTagline}
           </p>
         </div>
       </footer>

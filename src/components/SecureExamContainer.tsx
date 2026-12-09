@@ -55,13 +55,14 @@ export function SecureExamContainer({
           SUMBER UJIAN TIDAK MENDUKUNG SECURE EMBED
         </h2>
         <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate-700">
-          Link ujian ini tidak dapat ditampilkan secara aman di dalam STANSA.
-          Platform ujian tidak mengizinkan ditampilkan di dalam STANSA.
+          Link ujian ini tidak dapat ditampilkan secara aman di dalam
+          AGS-EXAM-BRO System. Platform ujian tidak mengizinkan ditampilkan di
+          dalam AGS-EXAM-BRO System.
         </p>
         <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
           Gunakan platform/link ujian yang mendukung Secure Embed atau WebView,
           atau hubungi pengawas/panitia ujian. Jangan keluar dari halaman
-          STANSA.
+          AGS-EXAM-BRO System.
         </p>
       </div>
     );
@@ -86,8 +87,8 @@ export function SecureExamContainer({
         </h2>
         <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate-600">
           {isGoogleForms
-            ? 'Google Form belum dapat dimuat atau memerlukan pengaturan akses login Google. Jangan keluar dari halaman STANSA.'
-            : `Platform ujian (${source.providerLabel}) belum dapat dimuat atau tidak mengizinkan mode embed di dalam STANSA. Jangan keluar dari halaman STANSA.`}
+            ? 'Google Form belum dapat dimuat atau memerlukan pengaturan akses login Google. Jangan keluar dari halaman AGS-EXAM-BRO System.'
+            : `Platform ujian (${source.providerLabel}) belum dapat dimuat atau tidak mengizinkan mode embed di dalam AGS-EXAM-BRO System. Jangan keluar dari halaman AGS-EXAM-BRO System.`}
         </p>
         <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
           {isGoogleForms ? (
@@ -109,7 +110,7 @@ export function SecureExamContainer({
           type="button"
           data-testid="fallback-reload-form-button"
           onClick={onReloadContent}
-          className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-800 whitespace-nowrap"
+          className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           {source.reloadButtonLabel}
@@ -139,7 +140,7 @@ export function SecureExamContainer({
           className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white/95 px-6 text-center"
         >
           <Loader2
-            className="h-8 w-8 animate-spin text-blue-700"
+            className="h-8 w-8 animate-spin text-teal-700"
             aria-hidden="true"
           />
           <p className="text-sm font-bold text-slate-800">
@@ -149,8 +150,8 @@ export function SecureExamContainer({
           </p>
           <p className="max-w-sm text-xs leading-relaxed text-slate-500">
             {isGoogleForms
-              ? 'Tetap berada di halaman STANSA. Jika formulir meminta login akun Google atau tidak tampil, hubungi pengawas.'
-              : 'Tetap berada di halaman STANSA. Jangan berpindah aplikasi selama ujian sedang dimuat.'}
+              ? 'Tetap berada di halaman AGS-EXAM-BRO System. Jika formulir meminta login akun Google atau tidak tampil, hubungi pengawas.'
+              : 'Tetap berada di halaman AGS-EXAM-BRO System. Jangan berpindah aplikasi selama ujian sedang dimuat.'}
           </p>
         </div>
       )}
@@ -177,14 +178,14 @@ export function SecureExamContainer({
           </p>
           <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-500">
             {isGoogleForms
-              ? 'Info Pengawas/Admin: STANSA tidak membypass autentikasi Google. Pastikan pengaturan Google Form tidak mewajibkan login akun, batas 1 respons, email terverifikasi, atau upload file.'
-              : 'Info Pengawas/Admin: STANSA tidak membypass X-Frame-Options/CSP. Pastikan platform ujian mendukung Secure Embed/WebView.'}
+              ? 'Info Pengawas/Admin: AGS-EXAM-BRO System tidak membypass autentikasi Google. Pastikan pengaturan Google Form tidak mewajibkan login akun, batas 1 respons, email terverifikasi, atau upload file.'
+              : 'Info Pengawas/Admin: AGS-EXAM-BRO System tidak membypass X-Frame-Options/CSP. Pastikan platform ujian mendukung Secure Embed/WebView.'}
           </p>
           <button
             type="button"
             data-testid="timeout-reload-form-button"
             onClick={onReloadContent}
-            className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-800 whitespace-nowrap"
+            className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             {source.reloadButtonLabel}

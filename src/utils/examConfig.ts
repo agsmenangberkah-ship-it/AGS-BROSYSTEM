@@ -6,10 +6,66 @@ import {
   type ExamSourceType,
   type ResolvedExamSource,
 } from './examSource';
+import {
+  EDUCATION_STAGES,
+  MAX_ROMBEL_COUNT,
+  MIN_ROMBEL_COUNT,
+  formatExamLevelLabel,
+  generateSmkClasses,
+  generateStandardClasses,
+  generateUniversalClasses,
+  getEducationStage,
+  getLevelsForStage,
+  isKnownEducationStage,
+  isValidGradeLevel,
+  isValidRombelCount,
+  normalizeMajorName,
+  stageSupportsMajors,
+  type EducationStageDefinition,
+  type EducationStageId,
+  type LegacyGradeLevel,
+  type SmkMajorConfig,
+} from './educationHierarchy';
 
-export type { ExamSourceType, ResolvedExamSource };
+export type {
+  EducationStageDefinition,
+  EducationStageId,
+  ExamSourceType,
+  LegacyGradeLevel,
+  ResolvedExamSource,
+  SmkMajorConfig,
+};
+export {
+  EDUCATION_STAGES,
+  MAX_ROMBEL_COUNT,
+  MIN_ROMBEL_COUNT,
+  formatExamLevelLabel,
+  generateSmkClasses,
+  generateStandardClasses,
+  generateUniversalClasses,
+  getEducationStage,
+  getLevelsForStage,
+  isKnownEducationStage,
+  isValidGradeLevel,
+  isValidRombelCount,
+  stageSupportsMajors,
+};
 
-export type GradeLevel = 'VII' | 'VIII' | 'IX';
+export type GradeLevel =
+  | LegacyGradeLevel
+  | '1'
+  | '2'
+  | '3'
+  | '4'
+  | '5'
+  | '6'
+  | '7'
+  | '8'
+  | '9'
+  | '10'
+  | '11'
+  | '12'
+  | (string & {});
 
 export type ViolationAction = 'warn' | 'lock' | 'terminate';
 
@@ -39,8 +95,14 @@ export type EffectiveSecurityConfig = GlobalSecurityPolicy;
 export interface ExamConfig {
   examId: string;
   examName: string;
+  /** Optional universal education stage (SD, SMP, SMA, SMK, etc.). Omitted in legacy links. */
+  educationStage?: EducationStageId;
   level: GradeLevel;
   classes: string[];
+  /** Optional rombel count metadata for non-SMK stages */
+  rombelCount?: number;
+  /** Optional manual Kompetensi Keahlian metadata for SMK */
+  majors?: SmkMajorConfig[];
   /** Universal exam source URL (preferred for newly created exam links) */
   examUrl?: string;
   /** Legacy Google Form URL field kept for 100% backward compatibility with old links */
@@ -55,8 +117,11 @@ export interface ExamConfig {
 
 export interface ExamFormInput {
   examName: string;
+  educationStage?: EducationStageId | '';
   level: GradeLevel | '';
   classes: string[];
+  rombelCount?: number;
+  majors?: SmkMajorConfig[];
   examUrl?: string;
   googleFormUrl: string;
   examSourceType?: ExamSourceType;
@@ -68,7 +133,10 @@ export interface ExamFormInput {
 
 export interface ValidationErrors {
   examName?: string;
+  educationStage?: string;
   level?: string;
+  rombelCount?: string;
+  majors?: string;
   classes?: string;
   examUrl?: string;
   googleFormUrl?: string;
@@ -101,20 +169,32 @@ export function resolveExamSource(
   return resolveExamSourceFromUrl(url, requestedType);
 }
 
-export const SCHOOL_INFO = {
-  schoolName: 'SMPN 1 TANJUNGSARI',
-  schoolNameTitle: 'SMPN 1 Tanjungsari',
-  location: 'Sumedang',
-  appName: 'STANSA-BRO',
-  subtitle: 'Secure Examination Gateway',
-  logoUrl:
-    'https://www.smpn1tjssmd.sch.id/media_library/images/dae70b66b531790d5f6bf03365c0d2e7.png',
-  targetDomain: 'https://secure.smpn1tjssmd.sch.id',
+export const BRAND_LOGO_CONFIG = {
+  /**
+   * Ganti path logo di bawah ini saat file logo resmi AGS tersedia
+   * (contoh: '/assets/logo-ags.png').
+   * Kosongkan ('') untuk menampilkan placeholder teks "LOGO AGS".
+   */
+  src: '/assets/aistudio/logo_6ee8380e.JPG',
+  alt: 'LOGO AGS',
+  placeholderLabel: 'LOGO AGS',
 } as const;
 
-export const GRADE_LEVELS: readonly GradeLevel[] = ['VII', 'VIII', 'IX'];
+export const SCHOOL_INFO = {
+  schoolName: 'AGS-Bro System Secure',
+  schoolNameTitle: 'AGS-Bro System Secure',
+  location: '',
+  appName: 'AGS-EXAM-BRO System',
+  subtitle: 'AGS-Bro System Secure',
+  gatewayTagline: 'Secure Examination Gateway',
+  logoUrl: BRAND_LOGO_CONFIG.src,
+  logoAlt: BRAND_LOGO_CONFIG.alt,
+  logoPlaceholder: BRAND_LOGO_CONFIG.placeholderLabel,
+} as const;
 
-export const CLASSES_BY_LEVEL: Record<GradeLevel, readonly string[]> = {
+export const GRADE_LEVELS: readonly LegacyGradeLevel[] = ['VII', 'VIII', 'IX'];
+
+export const CLASSES_BY_LEVEL: Record<LegacyGradeLevel, readonly string[]> = {
   VII: [
     'VII A',
     'VII B',
@@ -306,8 +386,36 @@ export function validateExamForm(input: ExamFormInput): ValidationErrors {
     errors.examName = 'Nama ujian wajib diisi.';
   }
 
-  if (!input.level || !GRADE_LEVELS.includes(input.level)) {
+  const hasStageField = input.educationStage !== undefined;
+  const stageId = typeof input.educationStage === 'string' ? input.educationStage.trim() : '';
+
+  if (hasStageField) {
+    if (!stageId || !isKnownEducationStage(stageId)) {
+      errors.educationStage = 'Silakan pilih jenjang.';
+    }
+  }
+
+  if (!input.level || !isValidGradeLevel(input.level, hasStageField ? stageId : undefined)) {
     errors.level = 'Silakan pilih tingkat.';
+  }
+
+  if (hasStageField && stageId && isKnownEducationStage(stageId)) {
+    if (stageSupportsMajors(stageId)) {
+      const majors = input.majors ?? [];
+      if (majors.length === 0) {
+        errors.majors = 'Tambahkan minimal satu kompetensi keahlian.';
+      } else if (
+        majors.some(
+          (major) =>
+            !normalizeMajorName(major.name) ||
+            !isValidRombelCount(major.rombelCount)
+        )
+      ) {
+        errors.majors = `Pastikan nama kompetensi keahlian diisi dan jumlah rombel antara ${MIN_ROMBEL_COUNT}–${MAX_ROMBEL_COUNT}.`;
+      }
+    } else if (input.rombelCount !== undefined && !isValidRombelCount(input.rombelCount)) {
+      errors.rombelCount = `Jumlah rombel harus antara ${MIN_ROMBEL_COUNT} sampai ${MAX_ROMBEL_COUNT} (A–Z).`;
+    }
   }
 
   if (!input.classes || input.classes.length === 0) {
@@ -376,7 +484,7 @@ export function generateExamId(): string {
     }
   }
 
-  return `stansa-${token}`;
+  return `ags-${token}`;
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -427,8 +535,11 @@ export function decodeExamConfig(encoded: string): ExamConfig | null {
     const {
       examId,
       examName,
+      educationStage,
       level,
       classes,
+      rombelCount,
+      majors,
       examUrl,
       googleFormUrl,
       examSourceType,
@@ -450,13 +561,22 @@ export function decodeExamConfig(encoded: string): ExamConfig | null {
       (isValidGoogleFormUrl(rawExamUrl) ||
         validateExamSourceUrl(rawExamUrl).valid);
 
+    const parsedStage =
+      typeof educationStage === 'string' && educationStage.trim().length > 0
+        ? educationStage.trim()
+        : undefined;
+
+    if (parsedStage && !isKnownEducationStage(parsedStage)) {
+      return null;
+    }
+
     if (
       typeof examId !== 'string' ||
       !examId.trim() ||
       typeof examName !== 'string' ||
       !examName.trim() ||
       typeof level !== 'string' ||
-      !GRADE_LEVELS.includes(level as GradeLevel) ||
+      !isValidGradeLevel(level, parsedStage) ||
       !Array.isArray(classes) ||
       classes.length === 0 ||
       !classes.every((c) => typeof c === 'string' && c.trim().length > 0) ||
@@ -519,7 +639,7 @@ export function decodeExamConfig(encoded: string): ExamConfig | null {
     const decodedConfig: ExamConfig = {
       examId: examId.trim(),
       examName: examName.trim(),
-      level: level as GradeLevel,
+      level: level.trim() as GradeLevel,
       classes: classes.map((c) => c.trim()),
       googleFormUrl:
         typeof googleFormUrl === 'string' && googleFormUrl.trim().length > 0
@@ -530,6 +650,32 @@ export function decodeExamConfig(encoded: string): ExamConfig | null {
       maxViolations,
       violationAction,
     };
+
+    if (parsedStage) {
+      decodedConfig.educationStage = parsedStage;
+    }
+
+    if (isValidRombelCount(rombelCount)) {
+      decodedConfig.rombelCount = rombelCount;
+    }
+
+    if (Array.isArray(majors)) {
+      const sanitizedMajors = majors
+        .filter(
+          (item): item is SmkMajorConfig =>
+            isPlainObject(item) &&
+            typeof item.name === 'string' &&
+            normalizeMajorName(item.name).length > 0 &&
+            isValidRombelCount(item.rombelCount)
+        )
+        .map((item) => ({
+          name: normalizeMajorName(item.name),
+          rombelCount: item.rombelCount,
+        }));
+      if (sanitizedMajors.length > 0) {
+        decodedConfig.majors = sanitizedMajors;
+      }
+    }
 
     if (typeof examUrl === 'string' && examUrl.trim().length > 0) {
       decodedConfig.examUrl = examUrl.trim();
@@ -592,12 +738,35 @@ export function createExamPayload(
   const trimmedUrl = (input.examUrl ?? input.googleFormUrl ?? '').trim();
   const isUniversalMode =
     input.examUrl !== undefined || input.examSourceType !== undefined;
+  const cleanStage =
+    typeof input.educationStage === 'string' && input.educationStage.trim().length > 0
+      ? input.educationStage.trim()
+      : undefined;
+  const isSmkStage = cleanStage ? stageSupportsMajors(cleanStage) : false;
+  const sanitizedMajors =
+    isSmkStage && Array.isArray(input.majors)
+      ? input.majors
+          .filter(
+            (item) =>
+              normalizeMajorName(item.name).length > 0 &&
+              isValidRombelCount(item.rombelCount)
+          )
+          .map((item) => ({
+            name: normalizeMajorName(item.name),
+            rombelCount: item.rombelCount,
+          }))
+      : [];
 
   const config: ExamConfig = {
     examId: generateExamId(),
     examName: input.examName.trim(),
+    ...(cleanStage ? { educationStage: cleanStage } : {}),
     level,
     classes: [...input.classes],
+    ...(!isSmkStage && isValidRombelCount(input.rombelCount)
+      ? { rombelCount: input.rombelCount }
+      : {}),
+    ...(sanitizedMajors.length > 0 ? { majors: sanitizedMajors } : {}),
     googleFormUrl: trimmedUrl,
     ...(isUniversalMode
       ? {

@@ -1,23 +1,21 @@
-# STANSA SECURE FORM — PART 1 – PART 4
-**Secure Examination Gateway · SMPN 1 Tanjungsari, Sumedang**
+# AGS-EXAM-BRO System
+**AGS-Bro System Secure · Secure Examination Gateway**
 
-Aplikasi web statis ringan (React + TypeScript + Vite) untuk membuat **Secure Exam Link** dan **QR Code** ujian berbasis Google Form tanpa database.
+Aplikasi web statis ringan (React + TypeScript + Vite) untuk membuat **Secure Exam Link** dan **QR Code** ujian berbasis web (Google Form, Microsoft Forms, Web Exam, dan LMS) tanpa database.
 
-Target deployment: `https://secure.smpn1tjssmd.sch.id` (Hosting sekolah + cPanel + Apache).
-
-## Fitur Saat Ini
-- **Landing Page (`/`)**: Identitas sekolah SMPN 1 Tanjungsari dan navigasi menuju Panel Admin (`PANITIA / GURU`).
+## Fitur Utama
+- **Landing Page (`/`)**: Identitas **AGS-EXAM-BRO System** / **AGS-Bro System Secure** dan navigasi menuju Panel Admin (`PANITIA / GURU`).
 - **Panel Admin (`/admin`)**:
-  - Formulir pembuatan ujian (Nama Ujian, Tingkat VII/VIII/IX, Kelas A–K + `PILIH SEMUA`, Link Google Form dengan validasi, Durasi 5–300 menit).
-  - Konfigurasi **Mode Keamanan** (9 opsi keamanan + batas pelanggaran & tindakan).
+  - Formulir pembuatan ujian (Nama Ujian, Tingkat VII/VIII/IX, Kelas A–K + `PILIH SEMUA`, Jenis Sumber Ujian & Link Ujian dengan `CEK LINK`, Durasi 5–300 menit).
+  - Konfigurasi **Mode Keamanan** (opsi keamanan lengkap + batas pelanggaran & tindakan).
   - Enkode konfigurasi ujian ke format URL-safe **Base64URL** (tanpa database).
   - Generate Secure Exam Link otomatis menggunakan `window.location.origin`.
   - Salin link (Clipboard API + fallback), buka link ujian, generate QR Code, unduh PNG QR Code, dan cetak lembar QR (`@media print`).
-- **Halaman Siswa (`/exam/:encodedConfig` — PART 2, PART 3 & PART 4)**:
+- **Halaman Siswa (`/exam/:encodedConfig`)**:
   - Bebas navigasi Admin/Home (*Admin panel tidak ditautkan dari halaman ujian siswa*).
-  - Verifikasi **DATA PESERTA** (`Nama Lengkap`, `NIS / NISN`, `Kelas` sesuai konfigurasi link), modal konfirmasi **SIAP MEMULAI UJIAN?**, dan sesi sementara di `sessionStorage`.
-  - **Exam Mode Fullscreen (`100vw × 100vh`)**: aktivasi Fullscreen API sesuai konfigurasi, Google Form iframe penuh (dengan loading & fallback rapi).
-  - **Security Engine & Violation Detection (`useExamSecurity` — PART 4)**: aktif khusus saat `EXAM_STARTED` sesuai konfigurasi link (blok copy, paste, cut, klik kanan, seleksi teks wrapper, deteksi pindah tab, window blur, keluar layar penuh), debounce 1000ms, counter `Pelanggaran: X / Y`, overlay peringatan `z-index: 99999`, serta riwayat pelanggaran di `sessionStorage` (`stansa_secure_violation_<examId>`).
+  - Welcome screen **AGS-EXAM-BRO System** (5 detik), verifikasi **IDENTITAS PESERTA** (`Nama Lengkap`, `NIS/NISN/NO-PESERTA`, `Kelas` sesuai konfigurasi link), dan sesi sementara di `sessionStorage`.
+  - **Exam Mode Fullscreen (`100vw × 100vh`)**: aktivasi Fullscreen API sesuai konfigurasi, container ujian penuh (dengan loading, timeout, & fallback rapi).
+  - **Security Engine & Violation Detection (`useExamSecurity`)**: aktif khusus saat `EXAM_STARTED` sesuai kebijakan keamanan global, counter `Pelanggaran: X / Y`, warning suara + getaran + visual overlay, serta timer berbasis timestamp.
 
 ## Menjalankan Secara Lokal
 

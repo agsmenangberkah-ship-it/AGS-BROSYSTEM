@@ -16,6 +16,7 @@ import {
 import {
   SCHOOL_INFO,
   decodeExamConfig,
+  formatExamLevelLabel,
   isStudentEntryComplete,
   resolveEffectiveSecurityConfig,
   validateStudentEntry,
@@ -240,7 +241,7 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
               className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-xs"
             >
               <Loader2
-                className="h-8 w-8 animate-spin text-blue-700"
+                className="h-8 w-8 animate-spin text-teal-700"
                 aria-hidden="true"
               />
               <p className="mt-4 text-base font-bold text-slate-900">
@@ -314,10 +315,10 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
               </p>
 
               <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-                {SCHOOL_INFO.appName} SYSTEM
+                {SCHOOL_INFO.appName}
               </h1>
 
-              <p className="mt-1.5 text-sm font-semibold text-blue-700 sm:text-base">
+              <p className="mt-1.5 text-sm font-semibold text-teal-700 sm:text-base">
                 {SCHOOL_INFO.subtitle}
               </p>
 
@@ -326,10 +327,10 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                   Mempersiapkan ujian...
                 </p>
 
-                <div className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50/70">
+                <div className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-teal-200 bg-teal-50/70">
                   <span
                     data-testid="welcome-countdown"
-                    className="font-mono text-4xl font-extrabold text-blue-700 tabular-nums"
+                    className="font-mono text-4xl font-extrabold text-teal-800 tabular-nums"
                   >
                     {welcomeCountdown}
                   </span>
@@ -357,7 +358,7 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                 aria-labelledby="exam-info-heading"
                 className="border-b border-slate-200 bg-slate-50/70 px-5 py-6 sm:px-7"
               >
-                <p className="text-center text-xs font-bold tracking-wider text-blue-700">
+                <p className="text-center text-xs font-bold tracking-wider text-teal-700">
                   NAMA UJIAN
                 </p>
                 <h1
@@ -370,10 +371,13 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                 <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-200/80 pt-4 sm:grid-cols-3">
                   <div className="rounded-lg border border-slate-200/80 bg-white px-3.5 py-2.5">
                     <dt className="text-[11px] font-bold tracking-wider text-slate-500">
-                      TINGKAT
+                      {config.educationStage ? 'JENJANG / TINGKAT' : 'TINGKAT'}
                     </dt>
-                    <dd className="mt-0.5 text-sm font-extrabold text-slate-900">
-                      {config.level}
+                    <dd
+                      data-testid="student-exam-level"
+                      className="mt-0.5 text-sm font-extrabold text-slate-900"
+                    >
+                      {formatExamLevelLabel(config.level, config.educationStage)}
                     </dd>
                   </div>
 
@@ -438,7 +442,7 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                 className="px-5 py-6 sm:px-7 sm:py-7"
               >
                 <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
                     <UserCheck className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
@@ -483,10 +487,10 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                       autoComplete="name"
                       aria-required="true"
                       aria-invalid={Boolean(visibleErrors.fullName)}
-                      className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base ${
+                      className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-base ${
                         visibleErrors.fullName
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-slate-300 focus:border-blue-700'
+                          : 'border-slate-300 focus:border-teal-700'
                       }`}
                     />
                     {visibleErrors.fullName && (
@@ -522,10 +526,10 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                       autoComplete="off"
                       aria-required="true"
                       aria-invalid={Boolean(visibleErrors.studentId)}
-                      className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base ${
+                      className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-base ${
                         visibleErrors.studentId
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-slate-300 focus:border-blue-700'
+                          : 'border-slate-300 focus:border-teal-700'
                       }`}
                     />
                     {visibleErrors.studentId && (
@@ -561,10 +565,10 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                       }
                       aria-required="true"
                       aria-invalid={Boolean(visibleErrors.selectedClass)}
-                      className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base ${
+                      className={`mt-1.5 min-h-[46px] w-full rounded-xl border bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-base ${
                         visibleErrors.selectedClass
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-slate-300 focus:border-blue-700'
+                          : 'border-slate-300 focus:border-teal-700'
                       }`}
                     >
                       <option value="">Pilih Kelas</option>
@@ -590,7 +594,7 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
                       <button
                         type="submit"
                         data-testid="start-exam-button"
-                        className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:text-base whitespace-nowrap"
+                        className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-base whitespace-nowrap"
                       >
                         <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                         MULAI UJIAN
@@ -616,8 +620,7 @@ export function StudentExamPage({ encodedConfig }: StudentExamPageProps) {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-4 text-xs text-slate-500 sm:px-6">
           <p>
-            {SCHOOL_INFO.schoolNameTitle}, {SCHOOL_INFO.location} ·{' '}
-            {SCHOOL_INFO.appName}
+            {SCHOOL_INFO.appName} · {SCHOOL_INFO.subtitle}
           </p>
         </div>
       </footer>

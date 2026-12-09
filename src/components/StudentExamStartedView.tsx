@@ -90,7 +90,7 @@ function getTimerBadgeClasses(status: TimerVisualStatus): string {
       return 'bg-red-700/40 text-red-100 ring-1 ring-red-400/70';
     case 'NORMAL':
     default:
-      return 'bg-slate-800 text-white ring-1 ring-slate-700';
+      return 'bg-[#122F3D] text-white ring-1 ring-teal-700/60';
   }
 }
 
@@ -408,9 +408,9 @@ export function StudentExamStartedView({
         data-exam-state="EXAM_FINISHED"
         data-exam-status="EXAM_FINISHED"
         data-violation-count={String(violationCount)}
-        className="exam-mode fixed inset-0 z-30 flex flex-col bg-slate-950 text-white"
+        className="exam-mode fixed inset-0 z-30 flex flex-col bg-[#07151D] text-white"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-3.5 py-2.5 sm:px-5">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-teal-900/60 bg-[#0B1F2A] px-3.5 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <SchoolLogo
               size="sm"
@@ -420,7 +420,7 @@ export function StudentExamStartedView({
               <p className="truncate text-xs font-extrabold tracking-normal text-white sm:text-sm">
                 {SCHOOL_INFO.appName}
               </p>
-              <p className="truncate text-[11px] font-semibold text-amber-300 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold text-teal-300 sm:text-xs">
                 {config.examName}
               </p>
             </div>
@@ -500,9 +500,9 @@ export function StudentExamStartedView({
         data-exam-state="EXAM_EXPIRED"
         data-exam-status="EXAM_EXPIRED"
         data-violation-count={String(violationCount)}
-        className="exam-mode fixed inset-0 z-30 flex flex-col bg-slate-950 text-white"
+        className="exam-mode fixed inset-0 z-30 flex flex-col bg-[#07151D] text-white"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-3.5 py-2.5 sm:px-5">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-teal-900/60 bg-[#0B1F2A] px-3.5 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <SchoolLogo
               size="sm"
@@ -512,7 +512,7 @@ export function StudentExamStartedView({
               <p className="truncate text-xs font-extrabold tracking-normal text-white sm:text-sm">
                 {SCHOOL_INFO.appName}
               </p>
-              <p className="truncate text-[11px] font-semibold text-amber-300 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold text-teal-300 sm:text-xs">
                 {config.examName}
               </p>
             </div>
@@ -591,7 +591,7 @@ export function StudentExamStartedView({
                 type="button"
                 data-testid="exit-exam-button"
                 onClick={handleExitExam}
-                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 whitespace-nowrap"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                 KELUAR DARI UJIAN
@@ -612,9 +612,9 @@ export function StudentExamStartedView({
         data-exam-state="EXAM_LOCKED"
         data-exam-status="LOCKED"
         data-violation-count={String(violationCount)}
-        className="exam-mode fixed inset-0 z-30 flex flex-col bg-slate-950 text-white"
+        className="exam-mode fixed inset-0 z-30 flex flex-col bg-[#07151D] text-white"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-3.5 py-2.5 sm:px-5">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-teal-900/60 bg-[#0B1F2A] px-3.5 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <SchoolLogo
               size="sm"
@@ -624,7 +624,7 @@ export function StudentExamStartedView({
               <p className="truncate text-xs font-extrabold tracking-normal text-white sm:text-sm">
                 {SCHOOL_INFO.appName}
               </p>
-              <p className="truncate text-[11px] font-semibold text-amber-300 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold text-teal-300 sm:text-xs">
                 {config.examName}
               </p>
             </div>
@@ -675,13 +675,13 @@ export function StudentExamStartedView({
               Silakan menunggu sampai waktu ujian berakhir.
             </p>
 
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-white">
-              <p className="text-[11px] font-bold tracking-wider text-slate-300">
+            <div className="mt-4 rounded-xl border border-teal-900/40 bg-[#0B1F2A] px-4 py-3 text-white">
+              <p className="text-[11px] font-bold tracking-wider text-teal-200/80">
                 SISA WAKTU UJIAN
               </p>
               <p
                 data-testid="locked-exam-timer"
-                className="mt-1 font-mono text-2xl font-extrabold tracking-tight text-amber-300 tabular-nums"
+                className="mt-1 font-mono text-2xl font-extrabold tracking-tight text-teal-300 tabular-nums"
               >
                 {timer.formattedTime}
               </p>
@@ -754,8 +754,8 @@ export function StudentExamStartedView({
         effectiveSecurity.blockSelection ? 'exam-security-wrapper' : ''
       }`}
     >
-      {/* Minimal Sticky Top Exam Header (compact for max Google Form area on HP & Desktop) */}
-      <header className="sticky top-0 z-30 flex w-full max-w-full shrink-0 flex-col gap-1.5 border-b border-slate-800 bg-slate-900 px-2.5 py-2 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5 sm:px-5 sm:py-2.5">
+      {/* Minimal Sticky Top Exam Header (compact for max exam area on HP & Desktop) */}
+      <header className="sticky top-0 z-30 flex w-full max-w-full shrink-0 flex-col gap-1.5 border-b border-teal-900/60 bg-[#0B1F2A] px-2.5 py-2 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5 sm:px-5 sm:py-2.5">
         {/* Row 1 on Mobile (Left block on Desktop): Logo + Exam/Student Info + Mobile Timer */}
         <div className="flex min-w-0 w-full items-center justify-between gap-2 sm:w-auto sm:flex-1 sm:justify-start">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
@@ -771,7 +771,7 @@ export function StudentExamStartedView({
                 <span className="text-slate-500" aria-hidden="true">
                   ·
                 </span>
-                <h1 className="truncate text-[11px] font-bold text-amber-300 sm:text-sm">
+                <h1 className="truncate text-[11px] font-bold text-teal-300 sm:text-sm">
                   {config.examName}
                 </h1>
               </div>
@@ -821,12 +821,12 @@ export function StudentExamStartedView({
         </div>
 
         {/* Row 2 on Mobile (Right block on Desktop): Security Status + Reload Form + Fullscreen */}
-        <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-slate-800/90 pt-1.5 sm:w-auto sm:shrink-0 sm:justify-end sm:gap-3 sm:border-t-0 sm:pt-0">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-teal-900/50 pt-1.5 sm:w-auto sm:shrink-0 sm:justify-end sm:gap-3 sm:border-t-0 sm:pt-0">
           <div className="flex items-center gap-2 sm:gap-3">
             {secureModeActive && (
               <span
                 data-testid="security-mode-badge"
-                className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-300 whitespace-nowrap sm:text-[11px]"
+                className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-teal-300 whitespace-nowrap sm:text-[11px]"
               >
                 <Lock className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 <span className="sm:hidden">KETAT</span>
@@ -878,7 +878,7 @@ export function StudentExamStartedView({
                 type="button"
                 data-testid="reload-form-button"
                 onClick={handleRetryIframe}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-blue-400/50 bg-blue-600/25 px-2.5 py-1 text-[11px] font-extrabold text-white transition-colors hover:bg-blue-600/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-400/50 bg-teal-600/25 px-2.5 py-1 text-[11px] font-extrabold text-white transition-colors hover:bg-teal-600/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap"
               >
                 <RefreshCw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 {examSource.reloadButtonLabel}
@@ -889,7 +889,7 @@ export function StudentExamStartedView({
               <button
                 type="button"
                 onClick={handleRequestFullscreen}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-blue-600 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-600 px-2 py-1 text-[11px] font-bold text-white transition-colors hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap"
               >
                 <Maximize className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 LAYAR PENUH
@@ -966,7 +966,7 @@ export function StudentExamStartedView({
                 <button
                   type="button"
                   onClick={handleRequestFullscreen}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 whitespace-nowrap"
                 >
                   <Maximize className="h-4 w-4" aria-hidden="true" />
                   KEMBALI KE LAYAR PENUH
@@ -985,7 +985,7 @@ export function StudentExamStartedView({
               <button
                 type="button"
                 onClick={() => setActiveViolationType(null)}
-                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 whitespace-nowrap"
               >
                 KEMBALI KE UJIAN
               </button>
@@ -1003,7 +1003,7 @@ export function StudentExamStartedView({
           className="fixed inset-0 z-[999999] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
         >
           <div className="w-[min(92vw,420px)] rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl sm:p-7">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
               <Maximize className="h-6 w-6" aria-hidden="true" />
             </div>
             <h2
@@ -1025,7 +1025,7 @@ export function StudentExamStartedView({
             <button
               type="button"
               onClick={handleRequestFullscreen}
-              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 whitespace-nowrap"
             >
               <Maximize className="h-4 w-4" aria-hidden="true" />
               {isMobile ? 'AKTIFKAN LAYAR PENUH' : 'MASUK LAYAR PENUH'}
@@ -1072,7 +1072,7 @@ export function StudentExamStartedView({
             <button
               type="button"
               onClick={() => setBackNavigationWarning(false)}
-              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 whitespace-nowrap"
             >
               KEMBALI KE UJIAN
             </button>
@@ -1136,7 +1136,7 @@ export function StudentExamStartedView({
               <button
                 type="button"
                 onClick={timer.dismissWarning}
-                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+                className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 whitespace-nowrap"
               >
                 MENGERTI, LANJUTKAN UJIAN
               </button>

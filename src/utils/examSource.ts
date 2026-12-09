@@ -475,7 +475,7 @@ export function checkExamLink(
       status: 'unsupported',
       title: 'LINK VALID, TETAPI TIDAK MENDUKUNG EMBED',
       message:
-        'Platform tidak mengizinkan ditampilkan di dalam STANSA (X-Frame-Options / CSP). Gunakan sumber ujian yang mendukung Secure Embed atau WebView.',
+        'Platform tidak mengizinkan ditampilkan di dalam AGS-EXAM-BRO System (X-Frame-Options / CSP). Gunakan sumber ujian yang mendukung Secure Embed atau WebView.',
       provider: resolved.provider,
       providerLabel: resolved.providerLabel,
       renderModeLabel: resolved.renderModeLabel,
@@ -487,7 +487,7 @@ export function checkExamLink(
       ? 'Pastikan Google Form tidak mewajibkan login Google / upload file agar siswa langsung mengerjakan soal.'
       : resolved.provider === 'microsoft_forms'
         ? 'Pastikan Microsoft Forms disetel untuk dapat diisi tanpa wajib keluar halaman (mode embed).'
-        : 'Pastikan server ujian mengizinkan tampilan iframe (tanpa X-Frame-Options: DENY). Security Engine STANSA tetap aktif penuh.';
+        : 'Pastikan server ujian mengizinkan tampilan iframe (tanpa X-Frame-Options: DENY). Security Engine AGS-Bro System Secure tetap aktif penuh.';
 
   return {
     status: 'valid',

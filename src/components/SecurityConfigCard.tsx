@@ -33,7 +33,7 @@ export function SecurityConfigCard({
       className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
     >
       <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export function SecurityConfigCard({
               key={option.key}
               className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 ${
                 checked
-                  ? 'border-blue-600/40 bg-blue-50/60 text-slate-900'
+                  ? 'border-teal-600/40 bg-teal-50/70 text-slate-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
               }`}
             >
@@ -70,7 +70,7 @@ export function SecurityConfigCard({
                 type="checkbox"
                 checked={checked}
                 onChange={() => onToggleSecurity(option.key)}
-                className="h-4 w-4 shrink-0 rounded border-slate-300 text-blue-700 accent-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 accent-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
               />
               <span className="leading-snug">{option.label}</span>
             </label>
@@ -99,10 +99,10 @@ export function SecurityConfigCard({
                 onChangeMaxViolations(raw === '' ? Number.NaN : Number(raw));
               }}
               aria-invalid={Boolean(maxViolationsError)}
-              className={`mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 ${
+              className={`mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 ${
                 maxViolationsError
                   ? 'border-red-500 focus:border-red-600'
-                  : 'border-slate-300 focus:border-blue-700'
+                  : 'border-slate-300 focus:border-teal-700'
               }`}
             />
             {maxViolationsError ? (
@@ -129,7 +129,7 @@ export function SecurityConfigCard({
               onChange={(e) =>
                 onChangeViolationAction(e.target.value as ViolationAction)
               }
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 transition-colors focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
             >
               {VIOLATION_ACTION_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>

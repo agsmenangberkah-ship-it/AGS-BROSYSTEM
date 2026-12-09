@@ -18,21 +18,28 @@ import { ExamResultCard } from '../components/ExamResultCard';
 import { Header } from '../components/Header';
 import { PrintQrSheet } from '../components/PrintQrSheet';
 import { SecurityConfigCard } from '../components/SecurityConfigCard';
+import { UniversalClassSelector } from '../components/UniversalClassSelector';
 import {
   clearAdminAuthSession,
   loadAdminAuthSession,
 } from '../utils/adminAuth';
 import {
-  CLASSES_BY_LEVEL,
   DEFAULT_SECURITY_CONFIG,
-  GRADE_LEVELS,
   SCHOOL_INFO,
   createExamPayload,
+  generateSmkClasses,
+  generateStandardClasses,
+  generateUniversalClasses,
+  getEducationStage,
+  isValidRombelCount,
+  stageSupportsMajors,
   validateExamForm,
+  type EducationStageId,
   type ExamSourceType,
   type GeneratedExamResult,
   type GradeLevel,
   type SecurityConfig,
+  type SmkMajorConfig,
   type ValidationErrors,
   type ViolationAction,
 } from '../utils/examConfig';
@@ -55,7 +62,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     loadAdminAuthSession()
   );
   const [examName, setExamName] = useState('');
+  const [educationStage, setEducationStage] = useState<EducationStageId | ''>('');
   const [level, setLevel] = useState<GradeLevel | ''>('');
+  const [rombelCount, setRombelCount] = useState<number>(3);
+  const [majors, setMajors] = useState<SmkMajorConfig[]>([]);
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   const [examSourceType, setExamSourceType] = useState<ExamSourceType>('auto');
   const [examUrl, setExamUrl] = useState('');
@@ -76,7 +86,15 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
   const resultSectionRef = useRef<HTMLDivElement | null>(null);
 
-  const availableClasses = level ? CLASSES_BY_LEVEL[level] : [];
+  const availableClasses =
+    educationStage && level
+      ? generateUniversalClasses({
+          educationStage,
+          level,
+          rombelCount,
+          majors,
+        })
+      : [];
   const allClassesSelected =
     availableClasses.length > 0 &&
     availableClasses.every((cls) => selectedClasses.includes(cls));
@@ -90,10 +108,107 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     });
   };
 
+  const handleStageChange = (nextStage: EducationStageId | '') => {
+    const stageDef = getEducationStage(nextStage);
+    setEducationStage(nextStage);
+    setLevel('');
+    setMajors([]);
+    setSelectedClasses([]);
+    setRombelCount(stageDef ? stageDef.defaultRombelCount : 3);
+    clearFieldError('educationStage');
+    clearFieldError('level');
+    clearFieldError('rombelCount');
+    clearFieldError('majors');
+    clearFieldError('classes');
+  };
+
   const handleLevelChange = (nextLevel: GradeLevel | '') => {
     setLevel(nextLevel);
-    setSelectedClasses([]);
+    if (!nextLevel || !educationStage) {
+      setSelectedClasses([]);
+    } else if (stageSupportsMajors(educationStage)) {
+      setSelectedClasses(generateSmkClasses(nextLevel, majors));
+    } else if (isValidRombelCount(rombelCount)) {
+      setSelectedClasses(generateStandardClasses(nextLevel, rombelCount));
+    } else {
+      setSelectedClasses([]);
+    }
     clearFieldError('level');
+    clearFieldError('classes');
+  };
+
+  const handleRombelCountChange = (nextCount: number) => {
+    const previousAvailable =
+      educationStage && level && !stageSupportsMajors(educationStage)
+        ? generateStandardClasses(level, rombelCount)
+        : [];
+    setRombelCount(nextCount);
+
+    if (level && isValidRombelCount(nextCount)) {
+      const nextAvailable = generateStandardClasses(level, nextCount);
+      setSelectedClasses((prev) => {
+        if (prev.length === 0) return nextAvailable;
+        const previousSet = new Set(previousAvailable);
+        const retained = prev.filter((cls) => nextAvailable.includes(cls));
+        const newlyAdded = nextAvailable.filter((cls) => !previousSet.has(cls));
+        const combined = new Set([...retained, ...newlyAdded]);
+        return nextAvailable.filter((cls) => combined.has(cls));
+      });
+      clearFieldError('rombelCount');
+      clearFieldError('classes');
+    } else {
+      setSelectedClasses([]);
+    }
+  };
+
+  const handleAddMajor = (newMajor: SmkMajorConfig) => {
+    const nextMajors = [...majors, newMajor];
+    setMajors(nextMajors);
+    if (level) {
+      const nextAvailable = generateSmkClasses(level, nextMajors);
+      const addedClasses = generateSmkClasses(level, [newMajor]);
+      setSelectedClasses((prev) => {
+        const combined = new Set([...prev, ...addedClasses]);
+        return nextAvailable.filter((cls) => combined.has(cls));
+      });
+    }
+    clearFieldError('majors');
+    clearFieldError('classes');
+  };
+
+  const handleUpdateMajorRombel = (majorIndex: number, nextCount: number) => {
+    const previousAvailable = level ? generateSmkClasses(level, majors) : [];
+    const nextMajors = majors.map((item, idx) =>
+      idx === majorIndex ? { ...item, rombelCount: nextCount } : item
+    );
+    setMajors(nextMajors);
+
+    if (level) {
+      const nextAvailable = generateSmkClasses(level, nextMajors);
+      setSelectedClasses((prev) => {
+        const previousSet = new Set(previousAvailable);
+        const retained = prev.filter((cls) => nextAvailable.includes(cls));
+        const newlyAdded = nextAvailable.filter((cls) => !previousSet.has(cls));
+        const combined = new Set([...retained, ...newlyAdded]);
+        return nextAvailable.filter((cls) => combined.has(cls));
+      });
+    }
+    clearFieldError('majors');
+    clearFieldError('classes');
+  };
+
+  const handleRemoveMajor = (majorIndex: number) => {
+    const nextMajors = majors.filter((_, idx) => idx !== majorIndex);
+    setMajors(nextMajors);
+    if (level) {
+      const nextAvailable = generateSmkClasses(level, nextMajors);
+      setSelectedClasses((prev) =>
+        nextAvailable.filter((cls) => prev.includes(cls))
+      );
+    } else {
+      setSelectedClasses([]);
+    }
+    clearFieldError('majors');
     clearFieldError('classes');
   };
 
@@ -104,14 +219,14 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         ? prev.filter((item) => item !== className)
         : [...prev, className];
 
-      // Preserve canonical class order (A..K)
+      // Preserve canonical generated class order
       return availableClasses.filter((cls) => next.includes(cls));
     });
     clearFieldError('classes');
   };
 
   const handleToggleSelectAllClasses = () => {
-    if (!level) return;
+    if (!level || availableClasses.length === 0) return;
     if (allClassesSelected) {
       setSelectedClasses([]);
     } else {
@@ -139,9 +254,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    const isSmk = stageSupportsMajors(educationStage);
     const input = {
       examName,
+      educationStage,
       level,
+      rombelCount: isSmk ? undefined : rombelCount,
+      majors: isSmk ? majors : undefined,
       classes: selectedClasses,
       examUrl,
       googleFormUrl: examUrl,
@@ -190,7 +309,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
   const handleReset = () => {
     setExamName('');
+    setEducationStage('');
     setLevel('');
+    setRombelCount(3);
+    setMajors([]);
     setSelectedClasses([]);
     setExamSourceType('auto');
     setExamUrl('');
@@ -232,8 +354,8 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       <main className="no-print mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold text-blue-700">
-              {SCHOOL_INFO.schoolNameTitle} · {SCHOOL_INFO.location}
+            <p className="text-xs font-semibold text-teal-700">
+              {SCHOOL_INFO.subtitle}
             </p>
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
               Panel Pembuatan Ujian
@@ -286,7 +408,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
             >
               <div className="flex items-start gap-3 border-b border-slate-100 pb-4">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
                   <FileText className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
@@ -322,10 +444,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                     placeholder="Contoh: PAS Informatika Semester 1"
                     aria-required="true"
                     aria-invalid={Boolean(errors.examName)}
-                    className={`mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base ${
+                    className={`mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-base ${
                       errors.examName
                         ? 'border-red-500 focus:border-red-600'
-                        : 'border-slate-300 focus:border-blue-700'
+                        : 'border-slate-300 focus:border-teal-700'
                     }`}
                   />
                   {errors.examName && (
@@ -335,148 +457,71 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                   )}
                 </div>
 
-                {/* Field 2 & Field 5 Row: Tingkat & Durasi Ujian */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  {/* Field 2: Tingkat */}
-                  <div>
-                    <label
-                      htmlFor="level-select"
-                      className="block text-sm font-semibold text-slate-800"
-                    >
-                      Tingkat <span className="text-red-600" aria-hidden="true">*</span>
-                    </label>
-                    <select
-                      id="level-select"
-                      value={level}
-                      onChange={(e) =>
-                        handleLevelChange(e.target.value as GradeLevel | '')
-                      }
+                {/* Field 2 & 3: Universal Jenjang, Tingkat, Rombel / Kompetensi Keahlian, & Kelas */}
+                <UniversalClassSelector
+                  educationStage={educationStage}
+                  level={level}
+                  rombelCount={rombelCount}
+                  majors={majors}
+                  availableClasses={availableClasses}
+                  selectedClasses={selectedClasses}
+                  errors={errors}
+                  onChangeStage={handleStageChange}
+                  onChangeLevel={handleLevelChange}
+                  onChangeRombelCount={handleRombelCountChange}
+                  onAddMajor={handleAddMajor}
+                  onUpdateMajorRombel={handleUpdateMajorRombel}
+                  onRemoveMajor={handleRemoveMajor}
+                  onToggleClass={handleToggleClass}
+                  onToggleSelectAll={handleToggleSelectAllClasses}
+                />
+
+                {/* Field 5: Durasi Ujian */}
+                <div>
+                  <label
+                    htmlFor="duration-input"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Durasi Ujian <span className="text-red-600" aria-hidden="true">*</span>
+                  </label>
+                  <div className="relative mt-1.5 flex items-center sm:max-w-xs">
+                    <Clock
+                      className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="duration-input"
+                      type="number"
+                      min={5}
+                      max={300}
+                      value={Number.isNaN(durationMinutes) ? '' : durationMinutes}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setDurationMinutes(raw === '' ? Number.NaN : Number(raw));
+                        clearFieldError('durationMinutes');
+                      }}
                       aria-required="true"
-                      aria-invalid={Boolean(errors.level)}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base ${
-                        errors.level
+                      aria-invalid={Boolean(errors.durationMinutes)}
+                      className={`w-full rounded-lg border bg-white py-2.5 pl-10 pr-16 text-sm font-semibold text-slate-900 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-base ${
+                        errors.durationMinutes
                           ? 'border-red-500 focus:border-red-600'
-                          : 'border-slate-300 focus:border-blue-700'
+                          : 'border-slate-300 focus:border-teal-700'
                       }`}
-                    >
-                      <option value="">Pilih Tingkat</option>
-                      {GRADE_LEVELS.map((grade) => (
-                        <option key={grade} value={grade}>
-                          {grade}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.level && (
-                      <p className="mt-1.5 text-xs font-semibold text-red-600" role="alert">
-                        {errors.level}
-                      </p>
-                    )}
+                    />
+                    <span className="pointer-events-none absolute right-3.5 text-xs font-semibold text-slate-500">
+                      menit
+                    </span>
                   </div>
-
-                  {/* Field 5: Durasi Ujian */}
-                  <div>
-                    <label
-                      htmlFor="duration-input"
-                      className="block text-sm font-semibold text-slate-800"
-                    >
-                      Durasi Ujian <span className="text-red-600" aria-hidden="true">*</span>
-                    </label>
-                    <div className="relative mt-1.5 flex items-center">
-                      <Clock
-                        className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"
-                        aria-hidden="true"
-                      />
-                      <input
-                        id="duration-input"
-                        type="number"
-                        min={5}
-                        max={300}
-                        value={Number.isNaN(durationMinutes) ? '' : durationMinutes}
-                        onChange={(e) => {
-                          const raw = e.target.value;
-                          setDurationMinutes(raw === '' ? Number.NaN : Number(raw));
-                          clearFieldError('durationMinutes');
-                        }}
-                        aria-required="true"
-                        aria-invalid={Boolean(errors.durationMinutes)}
-                        className={`w-full rounded-lg border bg-white py-2.5 pl-10 pr-16 text-sm font-semibold text-slate-900 tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base ${
-                          errors.durationMinutes
-                            ? 'border-red-500 focus:border-red-600'
-                            : 'border-slate-300 focus:border-blue-700'
-                        }`}
-                      />
-                      <span className="pointer-events-none absolute right-3.5 text-xs font-semibold text-slate-500">
-                        menit
-                      </span>
-                    </div>
-                    {errors.durationMinutes ? (
-                      <p className="mt-1.5 text-xs font-semibold text-red-600" role="alert">
-                        {errors.durationMinutes}
-                      </p>
-                    ) : (
-                      <p className="mt-1.5 text-xs text-slate-500">
-                        Rentang 5 – 300 menit (default 90 menit).
-                      </p>
-                    )}
-                  </div>
+                  {errors.durationMinutes ? (
+                    <p className="mt-1.5 text-xs font-semibold text-red-600" role="alert">
+                      {errors.durationMinutes}
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Rentang 5 – 300 menit (default 90 menit).
+                    </p>
+                  )}
                 </div>
-
-                {/* Field 3: Kelas (muncul setelah Tingkat dipilih) */}
-                {level && (
-                  <fieldset className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <legend className="text-sm font-semibold text-slate-800">
-                        Kelas Tingkat {level}{' '}
-                        <span className="text-red-600" aria-hidden="true">*</span>
-                      </legend>
-                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold tracking-wide text-blue-700 hover:text-blue-900">
-                        <input
-                          type="checkbox"
-                          checked={allClassesSelected}
-                          onChange={handleToggleSelectAllClasses}
-                          className="h-4 w-4 rounded border-slate-300 accent-blue-700"
-                        />
-                        <span>PILIH SEMUA</span>
-                      </label>
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
-                      {availableClasses.map((className) => {
-                        const checked = selectedClasses.includes(className);
-                        return (
-                          <label
-                            key={className}
-                            className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors duration-150 ${
-                              checked
-                                ? 'border-blue-700 bg-blue-700 text-white'
-                                : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50/50'
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => handleToggleClass(className)}
-                              className="h-4 w-4 shrink-0 rounded accent-amber-400"
-                            />
-                            <span className="whitespace-nowrap">{className}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-
-                    {errors.classes && (
-                      <p className="mt-2.5 text-xs font-semibold text-red-600" role="alert">
-                        {errors.classes}
-                      </p>
-                    )}
-                  </fieldset>
-                )}
-
-                {!level && errors.classes && (
-                  <p className="text-xs font-semibold text-red-600" role="alert">
-                    {errors.classes}
-                  </p>
-                )}
 
                 {/* Field 4: Universal Exam Source (Jenis Sumber Ujian + Link Ujian + CEK LINK) */}
                 <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
@@ -502,7 +547,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                           clearFieldError('examUrl');
                           clearFieldError('googleFormUrl');
                         }}
-                        className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 transition-colors focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-base"
+                        className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-base"
                       >
                         {EXAM_SOURCE_OPTIONS.map((option) => (
                           <option key={option.value} value={option.value}>
@@ -540,10 +585,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                           placeholder="Tempel link Google Forms, Microsoft Forms, Web Exam, atau LMS (https://...)"
                           aria-required="true"
                           aria-invalid={Boolean(urlError)}
-                          className={`w-full rounded-lg border bg-white py-3 pl-10 pr-4 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm ${
+                          className={`w-full rounded-lg border bg-white py-3 pl-10 pr-4 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm ${
                             urlError
                               ? 'border-red-500 focus:border-red-600'
-                              : 'border-slate-300 focus:border-blue-700'
+                              : 'border-slate-300 focus:border-teal-700'
                           }`}
                         />
                       </div>
@@ -552,7 +597,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                         type="button"
                         data-testid="check-link-button"
                         onClick={handleCheckLink}
-                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-extrabold tracking-wide text-blue-800 transition-colors hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 whitespace-nowrap"
+                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-extrabold tracking-wide text-teal-800 transition-colors hover:border-teal-300 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap"
                       >
                         <SearchCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                         CEK LINK
@@ -627,7 +672,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                       Catatan Pengaturan Sumber Ujian &amp; Google Form (Pengawas / Admin)
                     </p>
                     <p className="mt-1 text-amber-900/90">
-                      STANSA tidak membypass autentikasi Google atau header
+                      AGS-EXAM-BRO System tidak membypass autentikasi Google atau header
                       keamanan (X-Frame-Options/CSP). Untuk Google Forms,
                       nonaktifkan <strong>Wajib login (Require sign-in)</strong>,{' '}
                       <strong>Batasi ke 1 jawaban (Limit to 1 response)</strong>,{' '}
@@ -658,9 +703,9 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             <div>
               <button
                 type="submit"
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:text-base whitespace-nowrap"
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-teal-700 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:text-base whitespace-nowrap"
               >
-                <Lock className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+                <Lock className="h-5 w-5 shrink-0 text-teal-200" aria-hidden="true" />
                 BUAT LINK UJIAN
               </button>
             </div>
@@ -681,7 +726,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 aria-label="Informasi hasil link ujian"
                 className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center sm:p-8"
               >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                   <QrCode className="h-7 w-7" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 text-base font-bold text-slate-900">
@@ -712,9 +757,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
       <footer className="no-print border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <p>
-            {SCHOOL_INFO.schoolNameTitle}, {SCHOOL_INFO.location}
-          </p>
+          <p>{SCHOOL_INFO.subtitle}</p>
           <p>{SCHOOL_INFO.appName} · Panel Admin / Panitia</p>
         </div>
       </footer>

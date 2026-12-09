@@ -1,25 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BRAND_LOGO_CONFIG,
   CLASSES_BY_LEVEL,
   DEFAULT_SECURITY_CONFIG,
+  EDUCATION_STAGES,
   GLOBAL_SECURITY_POLICY,
+  MAX_ROMBEL_COUNT,
+  MIN_ROMBEL_COUNT,
+  SCHOOL_INFO,
   buildSecureExamLink,
   createExamPayload,
   decodeExamConfig,
   encodeExamConfig,
+  formatExamLevelLabel,
+  generateSmkClasses,
+  generateStandardClasses,
+  generateUniversalClasses,
   getEffectiveExamUrl,
+  getLevelsForStage,
   isStudentEntryComplete,
   isValidGoogleFormUrl,
+  isValidRombelCount,
   resolveEffectiveSecurityConfig,
   resolveExamSource,
   slugifyFileName,
+  stageSupportsMajors,
   toGoogleFormEmbedUrl,
   validateExamForm,
   validateStudentEntry,
   type ExamConfig,
   type ExamFormInput,
 } from './examConfig';
+import { hasDuplicateMajor } from './educationHierarchy';
 import {
   checkExamLink,
   detectExamSourceProvider,
@@ -180,7 +193,7 @@ test('createExamPayload builds dynamic origin link without hardcoding domains', 
     'https://secure.smpn1tjssmd.sch.id/'
   );
 
-  assert.ok(result.config.examId.startsWith('stansa-'));
+  assert.ok(result.config.examId.startsWith('ags-'));
   assert.equal(
     result.secureLink,
     `https://secure.smpn1tjssmd.sch.id/exam/${result.encodedConfig}`
@@ -1893,3 +1906,256 @@ test('UNIVERSAL EXAM SOURCE PATCH (TEST 1 - TEST 12): Multi-Platform Support, Le
     'APP_SWITCH'
   );
 });
+
+test('AGS-EXAM-BRO System rebranding: brand constants, logo config, and user-facing security messages', () => {
+  assert.equal(SCHOOL_INFO.appName, 'AGS-EXAM-BRO System');
+  assert.equal(SCHOOL_INFO.schoolName, 'AGS-Bro System Secure');
+  assert.equal(SCHOOL_INFO.schoolNameTitle, 'AGS-Bro System Secure');
+  assert.equal(SCHOOL_INFO.subtitle, 'AGS-Bro System Secure');
+  assert.equal(BRAND_LOGO_CONFIG.placeholderLabel, 'LOGO AGS');
+  assert.equal(BRAND_LOGO_CONFIG.alt, 'LOGO AGS');
+  assert.ok(BRAND_LOGO_CONFIG.src.startsWith('/assets/'));
+
+  const combinedBrand = JSON.stringify(SCHOOL_INFO).toLowerCase();
+  assert.equal(combinedBrand.includes('stansa'), false);
+  assert.equal(combinedBrand.includes('smpn 1 tanjungsari'), false);
+  assert.equal(combinedBrand.includes('smpn1tjssmd'), false);
+  assert.equal(combinedBrand.includes('sumedang'), false);
+
+  const extWarning = getEscalatingWarningContent({
+    violationCount: 1,
+    maxViolations: 3,
+    violationType: 'EXTERNAL_NAVIGATION',
+  });
+  assert.ok(extWarning.secondaryMessage.includes('AGS-EXAM-BRO System'));
+  assert.equal(extWarning.secondaryMessage.toLowerCase().includes('stansa'), false);
+
+  const unsupportedCheck = checkExamLink('https://github.com/org/exam', 'auto');
+  assert.equal(unsupportedCheck.status, 'unsupported');
+  assert.ok(unsupportedCheck.message.includes('AGS-EXAM-BRO System'));
+  assert.equal(unsupportedCheck.message.toLowerCase().includes('stansa'), false);
+
+  const webExamCheck = checkExamLink('https://exam.example.org/test-1', 'auto');
+  assert.equal(webExamCheck.status, 'valid');
+  assert.ok(webExamCheck.note?.includes('AGS-Bro System Secure'));
+  assert.equal((webExamCheck.note ?? '').toLowerCase().includes('stansa'), false);
+});
+
+test('UNIVERSAL EDUCATION HIERARCHY — SD (1–6), SMP (7–9), SMA (10–12), SMK (10–12) auto levels & 1–26 rombel (A–Z)', () => {
+  // 1. Minimal required stages exist in extensible registry
+  assert.deepEqual(
+    EDUCATION_STAGES.map((stage) => stage.id),
+    ['SD', 'SMP', 'SMA', 'SMK']
+  );
+
+  // 2. Automatic levels per stage
+  assert.deepEqual(getLevelsForStage('SD'), ['1', '2', '3', '4', '5', '6']);
+  assert.deepEqual(getLevelsForStage('SMP'), ['7', '8', '9']);
+  assert.deepEqual(getLevelsForStage('SMA'), ['10', '11', '12']);
+  assert.deepEqual(getLevelsForStage('SMK'), ['10', '11', '12']);
+  assert.deepEqual(getLevelsForStage('UNKNOWN'), []);
+
+  // 3. Only SMK enables manual Kompetensi Keahlian
+  assert.equal(stageSupportsMajors('SD'), false);
+  assert.equal(stageSupportsMajors('SMP'), false);
+  assert.equal(stageSupportsMajors('SMA'), false);
+  assert.equal(stageSupportsMajors('SMK'), true);
+
+  // 4. Rombel count bounds 1..26 (A..Z)
+  assert.equal(MIN_ROMBEL_COUNT, 1);
+  assert.equal(MAX_ROMBEL_COUNT, 26);
+  assert.equal(isValidRombelCount(1), true);
+  assert.equal(isValidRombelCount(26), true);
+  assert.equal(isValidRombelCount(0), false);
+  assert.equal(isValidRombelCount(27), false);
+  assert.equal(isValidRombelCount(2.5), false);
+  assert.equal(isValidRombelCount(Number.NaN), false);
+
+  // 5. Exact specification examples
+  // SD Tingkat 6, 5 rombel -> 6-A..6-E
+  assert.deepEqual(generateStandardClasses('6', 5), [
+    '6-A',
+    '6-B',
+    '6-C',
+    '6-D',
+    '6-E',
+  ]);
+
+  // SD Tingkat 6, 10 rombel -> 6-A..6-J
+  assert.deepEqual(generateStandardClasses('6', 10), [
+    '6-A',
+    '6-B',
+    '6-C',
+    '6-D',
+    '6-E',
+    '6-F',
+    '6-G',
+    '6-H',
+    '6-I',
+    '6-J',
+  ]);
+
+  // SD Tingkat 1, 4 rombel -> 1-A..1-D
+  assert.deepEqual(
+    generateUniversalClasses({ educationStage: 'SD', level: '1', rombelCount: 4 }),
+    ['1-A', '1-B', '1-C', '1-D']
+  );
+
+  // SMP Tingkat 8, 7 rombel -> 8-A..8-G
+  assert.deepEqual(
+    generateUniversalClasses({ educationStage: 'SMP', level: '8', rombelCount: 7 }),
+    ['8-A', '8-B', '8-C', '8-D', '8-E', '8-F', '8-G']
+  );
+
+  // SMA Tingkat 11, 3 rombel -> 11-A..11-C
+  assert.deepEqual(
+    generateUniversalClasses({ educationStage: 'SMA', level: '11', rombelCount: 3 }),
+    ['11-A', '11-B', '11-C']
+  );
+
+  // Maximum 26 rombels (A..Z) without collision
+  const full26 = generateStandardClasses('10', 26);
+  assert.equal(full26.length, 26);
+  assert.equal(full26[0], '10-A');
+  assert.equal(full26[25], '10-Z');
+  assert.equal(new Set(full26).size, 26);
+
+  // Invalid stage/level combinations return []
+  assert.deepEqual(
+    generateUniversalClasses({ educationStage: 'SD', level: '10', rombelCount: 3 }),
+    []
+  );
+  assert.deepEqual(
+    generateUniversalClasses({ educationStage: 'SMP', level: '6', rombelCount: 3 }),
+    []
+  );
+});
+
+test('UNIVERSAL SMK KOMPETENSI KEAHLIAN — manual multi-major generation, collision prevention, and round-trip', () => {
+  // Multiple manual majors (RPL, TKJ, AKL, MPLB, TKR) with distinct rombel counts
+  const smk12Classes = generateUniversalClasses({
+    educationStage: 'SMK',
+    level: '12',
+    majors: [
+      { name: 'RPL', rombelCount: 3 },
+      { name: 'TKJ', rombelCount: 2 },
+      { name: 'AKL', rombelCount: 2 },
+    ],
+  });
+  assert.deepEqual(smk12Classes, [
+    '12-A RPL',
+    '12-B RPL',
+    '12-C RPL',
+    '12-A TKJ',
+    '12-B TKJ',
+    '12-A AKL',
+    '12-B AKL',
+  ]);
+  assert.equal(new Set(smk12Classes).size, smk12Classes.length);
+
+  // Collision prevention: case-insensitive & whitespace duplicate major is deduplicated
+  assert.equal(hasDuplicateMajor([{ name: 'RPL', rombelCount: 2 }], ' rpl '), true);
+  assert.equal(hasDuplicateMajor([{ name: 'RPL', rombelCount: 2 }], 'TKJ'), false);
+  const deduped = generateSmkClasses('11', [
+    { name: '  MPLB  ', rombelCount: 2 },
+    { name: 'mplb', rombelCount: 3 },
+    { name: 'TKR', rombelCount: 1 },
+  ]);
+  assert.deepEqual(deduped, ['11-A MPLB', '11-B MPLB', '11-A TKR']);
+
+  // Validation rejects missing stage, mismatched level for stage, missing SMK majors, invalid rombel count
+  const missingStageErrors = validateExamForm({
+    ...validFormInput,
+    educationStage: '',
+    level: '',
+    classes: [],
+  });
+  assert.equal(missingStageErrors.educationStage, 'Silakan pilih jenjang.');
+  assert.equal(missingStageErrors.level, 'Silakan pilih tingkat.');
+  assert.equal(missingStageErrors.classes, 'Pilih minimal satu kelas.');
+
+  const mismatchedLevelErrors = validateExamForm({
+    ...validFormInput,
+    educationStage: 'SD',
+    level: '10',
+    rombelCount: 3,
+    classes: ['10-A'],
+  });
+  assert.equal(mismatchedLevelErrors.level, 'Silakan pilih tingkat.');
+
+  const missingSmkMajorsErrors = validateExamForm({
+    ...validFormInput,
+    educationStage: 'SMK',
+    level: '12',
+    majors: [],
+    classes: [],
+  });
+  assert.equal(
+    missingSmkMajorsErrors.majors,
+    'Tambahkan minimal satu kompetensi keahlian.'
+  );
+
+  // Full encode/decode round-trip for SD and SMK payloads
+  const origin = 'https://exam.ags-system.sch.id';
+  const smkPayload = createExamPayload(
+    {
+      ...validFormInput,
+      examName: 'UKK Pemrograman Web',
+      educationStage: 'SMK',
+      level: '12',
+      majors: [
+        { name: 'RPL', rombelCount: 2 },
+        { name: 'TKJ', rombelCount: 2 },
+      ],
+      classes: ['12-A RPL', '12-B RPL', '12-A TKJ', '12-B TKJ'],
+      examUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeSmkTest/viewform',
+      googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeSmkTest/viewform',
+      examSourceType: 'auto',
+    },
+    origin
+  );
+  const decodedSmk = decodeExamConfig(smkPayload.encodedConfig);
+  assert.ok(decodedSmk);
+  assert.deepEqual(decodedSmk, smkPayload.config);
+  assert.equal(decodedSmk.educationStage, 'SMK');
+  assert.equal(decodedSmk.level, '12');
+  assert.deepEqual(decodedSmk.majors, [
+    { name: 'RPL', rombelCount: 2 },
+    { name: 'TKJ', rombelCount: 2 },
+  ]);
+  assert.equal(
+    formatExamLevelLabel(decodedSmk.level, decodedSmk.educationStage),
+    'SMK · Tingkat 12'
+  );
+
+  // Student verification & session work seamlessly with SMK and SD class names
+  assert.equal(
+    isStudentEntryComplete(
+      { fullName: 'Budi Santoso', studentId: '2026001', selectedClass: '12-A RPL' },
+      decodedSmk.classes
+    ),
+    true
+  );
+  const smkSession = createStudentSession(decodedSmk.examId, {
+    fullName: 'Budi Santoso',
+    studentId: '2026001',
+    selectedClass: '12-A RPL',
+  });
+  assert.ok(
+    parseStudentSession(
+      JSON.stringify(smkSession),
+      decodedSmk.examId,
+      decodedSmk.classes
+    )
+  );
+
+  // Legacy links without educationStage continue to format & decode identically
+  assert.equal(formatExamLevelLabel('IX', undefined), 'IX');
+  const legacyPayload = createExamPayload(validFormInput, origin);
+  const decodedLegacy = decodeExamConfig(legacyPayload.encodedConfig);
+  assert.deepEqual(decodedLegacy, legacyPayload.config);
+  assert.equal(decodedLegacy?.educationStage, undefined);
+  assert.equal(decodedLegacy?.level, 'IX');
+});
+
+

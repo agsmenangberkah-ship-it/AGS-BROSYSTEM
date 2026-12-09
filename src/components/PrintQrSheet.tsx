@@ -1,4 +1,8 @@
-import { SCHOOL_INFO, type ExamConfig } from '../utils/examConfig';
+import {
+  SCHOOL_INFO,
+  formatExamLevelLabel,
+  type ExamConfig,
+} from '../utils/examConfig';
 import { SchoolLogo } from './SchoolLogo';
 
 interface PrintQrSheetProps {
@@ -14,8 +18,8 @@ export function PrintQrSheet({ config, qrDataUrl }: PrintQrSheetProps) {
         <div className="text-2xl font-extrabold tracking-tight text-slate-950">
           {SCHOOL_INFO.appName}
         </div>
-        <div className="mt-1 text-sm font-semibold text-slate-600">
-          {SCHOOL_INFO.schoolName} — {SCHOOL_INFO.location}
+        <div className="mt-1 text-sm font-semibold text-teal-800">
+          {SCHOOL_INFO.subtitle}
         </div>
 
         <hr className="my-6 w-full border-slate-300" />
@@ -24,7 +28,10 @@ export function PrintQrSheet({ config, qrDataUrl }: PrintQrSheetProps) {
 
         <div className="mt-4 space-y-1.5 text-base font-medium text-slate-800">
           <p>
-            <span className="font-bold">Tingkat:</span> {config.level}
+            <span className="font-bold">
+              {config.educationStage ? 'Jenjang / Tingkat:' : 'Tingkat:'}
+            </span>{' '}
+            {formatExamLevelLabel(config.level, config.educationStage)}
           </p>
           <p>
             <span className="font-bold">Kelas:</span> {config.classes.join(', ')}

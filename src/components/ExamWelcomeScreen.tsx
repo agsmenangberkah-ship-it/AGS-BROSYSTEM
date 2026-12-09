@@ -55,10 +55,10 @@ export function ExamWelcomeScreen({ onComplete }: ExamWelcomeScreenProps) {
           id="welcome-system-title"
           className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl"
         >
-          STANSA-BRO SYSTEM
+          {SCHOOL_INFO.appName}
         </h1>
 
-        <p className="mt-1.5 text-sm font-semibold text-blue-700 sm:text-base">
+        <p className="mt-1.5 text-sm font-semibold text-teal-700 sm:text-base">
           {SCHOOL_INFO.subtitle}
         </p>
 
@@ -69,7 +69,7 @@ export function ExamWelcomeScreen({ onComplete }: ExamWelcomeScreenProps) {
 
           <div
             data-testid="welcome-countdown-value"
-            className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50/70 font-mono text-4xl font-extrabold text-blue-700 tabular-nums"
+            className="mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-teal-200 bg-teal-50/70 font-mono text-4xl font-extrabold text-teal-800 tabular-nums"
           >
             {secondsLeft}
           </div>
@@ -79,7 +79,7 @@ export function ExamWelcomeScreen({ onComplete }: ExamWelcomeScreenProps) {
             aria-hidden="true"
           >
             <div
-              className="h-full rounded-full bg-blue-700 transition-all duration-300"
+              className="h-full rounded-full bg-teal-700 transition-all duration-300"
               style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
             />
           </div>

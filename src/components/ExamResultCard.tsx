@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
+  formatExamLevelLabel,
   getViolationActionLabel,
   resolveExamSource,
   slugifyFileName,
@@ -48,7 +49,7 @@ export function ExamResultCard({
   const handleDownloadQr = () => {
     if (!qrDataUrl) return;
     const slug = slugifyFileName(config.examName);
-    triggerDataUrlDownload(qrDataUrl, `qr-stansa-${slug}.png`);
+    triggerDataUrlDownload(qrDataUrl, `qr-ags-exam-${slug}.png`);
   };
 
   const handlePrintQr = () => {
@@ -97,9 +98,23 @@ export function ExamResultCard({
           <dd className="mt-1 text-sm font-bold text-slate-900">{config.examName}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-slate-500">Tingkat</dt>
-          <dd className="mt-1 text-sm font-bold text-slate-900">{config.level}</dd>
+          <dt className="text-xs font-semibold text-slate-500">
+            {config.educationStage ? 'Jenjang / Tingkat' : 'Tingkat'}
+          </dt>
+          <dd className="mt-1 text-sm font-bold text-slate-900">
+            {formatExamLevelLabel(config.level, config.educationStage)}
+          </dd>
         </div>
+        {config.majors && config.majors.length > 0 && (
+          <div className="sm:col-span-2">
+            <dt className="text-xs font-semibold text-slate-500">
+              Kompetensi Keahlian
+            </dt>
+            <dd className="mt-1 text-sm font-semibold text-teal-800">
+              {config.majors.map((m) => `${m.name} (${m.rombelCount} rombel)`).join(', ')}
+            </dd>
+          </div>
+        )}
         <div>
           <dt className="text-xs font-semibold text-slate-500">Kelas</dt>
           <dd className="mt-1 text-sm font-semibold text-slate-800">
@@ -157,7 +172,7 @@ export function ExamResultCard({
             value={secureLink}
             onFocus={(e) => e.currentTarget.select()}
             aria-label="Secure Exam Link"
-            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-800 focus:border-blue-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-800 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />
         </div>
 
@@ -165,7 +180,7 @@ export function ExamResultCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 whitespace-nowrap"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap"
           >
             {copyStatus === 'copied' ? (
               <>
@@ -184,7 +199,7 @@ export function ExamResultCard({
             href={secureLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition-colors duration-150 hover:border-blue-700 hover:bg-blue-50/40 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 whitespace-nowrap"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition-colors duration-150 hover:border-teal-700 hover:bg-teal-50/40 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             BUKA UJIAN
@@ -215,7 +230,7 @@ export function ExamResultCard({
       {/* QR Code Section */}
       <div className="mt-6 border-t border-slate-100 pt-5">
         <div className="flex items-center gap-2">
-          <QrCode className="h-4 w-4 text-blue-700" aria-hidden="true" />
+          <QrCode className="h-4 w-4 text-teal-700" aria-hidden="true" />
           <h3 className="text-sm font-bold tracking-normal text-slate-900">
             QR CODE UJIAN
           </h3>
@@ -248,7 +263,7 @@ export function ExamResultCard({
               type="button"
               onClick={handleDownloadQr}
               disabled={!qrDataUrl || isGeneratingQr}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition-colors duration-150 hover:border-blue-700 hover:bg-blue-50/40 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition-colors duration-150 hover:border-teal-700 hover:bg-teal-50/40 hover:text-teal-800 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               DOWNLOAD QR
@@ -258,7 +273,7 @@ export function ExamResultCard({
               type="button"
               onClick={handlePrintQr}
               disabled={!qrDataUrl || isGeneratingQr}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-950 transition-colors duration-150 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-bold text-teal-950 transition-colors duration-150 hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               CETAK QR

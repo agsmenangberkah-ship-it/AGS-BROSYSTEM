@@ -1121,7 +1121,7 @@ export function getEscalatingWarningContent(options: {
       title: 'PERINGATAN KEAMANAN',
       primaryMessage: 'AKSES EKSTERNAL TERDETEKSI',
       secondaryMessage:
-        'Membuka akun, tautan, aplikasi, atau halaman eksternal tidak diperbolehkan selama ujian. Silakan tetap berada di STANSA-BRO SYSTEM.',
+        'Membuka akun, tautan, aplikasi, atau halaman eksternal tidak diperbolehkan selama ujian. Silakan tetap berada di AGS-EXAM-BRO System.',
       warningFooter: isPenultimate
         ? 'Peringatan terakhir akan menyebabkan ujian dikunci.'
         : undefined,

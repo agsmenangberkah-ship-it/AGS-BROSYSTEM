@@ -54,8 +54,8 @@ export function AdminLoginView({
         >
           <div className="flex flex-col items-center text-center">
             <SchoolLogo size="md" />
-            <p className="mt-4 text-xs font-bold tracking-wider text-blue-700">
-              {SCHOOL_INFO.appName} SYSTEM
+            <p className="mt-4 text-xs font-bold tracking-wider text-teal-700">
+              {SCHOOL_INFO.appName}
             </p>
             <h1
               id="admin-login-heading"
@@ -105,7 +105,7 @@ export function AdminLoginView({
                 placeholder="Masukkan username admin"
                 autoComplete="username"
                 aria-required="true"
-                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
               />
             </div>
 
@@ -128,7 +128,7 @@ export function AdminLoginView({
                   placeholder="Masukkan password admin"
                   autoComplete="current-password"
                   aria-required="true"
-                  className="min-h-[46px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-4 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  className="min-h-[46px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-4 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
                 />
                 <button
                   type="button"
@@ -151,15 +151,15 @@ export function AdminLoginView({
 
             <button
               type="submit"
-              className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 whitespace-nowrap"
+              className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 whitespace-nowrap"
             >
-              <Lock className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+              <Lock className="h-4 w-4 shrink-0 text-teal-200" aria-hidden="true" />
               MASUK PANEL ADMIN
             </button>
           </form>
 
           <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-xs text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
             <span>{SCHOOL_INFO.subtitle}</span>
           </div>
         </section>
@@ -168,8 +168,7 @@ export function AdminLoginView({
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-4 text-xs text-slate-500 sm:px-6">
           <p>
-            {SCHOOL_INFO.schoolNameTitle}, {SCHOOL_INFO.location} ·{' '}
-            {SCHOOL_INFO.appName}
+            {SCHOOL_INFO.appName} · {SCHOOL_INFO.subtitle}
           </p>
         </div>
       </footer>

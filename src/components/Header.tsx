@@ -20,13 +20,13 @@ export function Header({ variant, onNavigate }: HeaderProps) {
               <div className="truncate text-sm font-extrabold tracking-normal text-slate-900 sm:text-base md:text-lg">
                 {SCHOOL_INFO.appName}
               </div>
-              <div className="truncate text-xs font-semibold text-blue-800 sm:text-[13px]">
-                {SCHOOL_INFO.schoolName}
+              <div className="truncate text-xs font-semibold text-teal-800 sm:text-[13px]">
+                {SCHOOL_INFO.subtitle}
               </div>
             </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-blue-800 whitespace-nowrap sm:text-xs">
+          <span className="inline-flex shrink-0 items-center rounded-md border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-teal-800 whitespace-nowrap sm:text-xs">
             UJIAN ONLINE
           </span>
         </div>
@@ -41,7 +41,7 @@ export function Header({ variant, onNavigate }: HeaderProps) {
         <div className="truncate text-sm font-extrabold tracking-normal text-slate-900 sm:text-base md:text-lg">
           {SCHOOL_INFO.appName}
         </div>
-        <div className="truncate text-xs font-medium text-slate-500 sm:text-[13px]">
+        <div className="truncate text-xs font-semibold text-teal-800 sm:text-[13px]">
           {SCHOOL_INFO.subtitle}
         </div>
       </div>
@@ -57,7 +57,7 @@ export function Header({ variant, onNavigate }: HeaderProps) {
             e.preventDefault();
             onNavigate?.('/');
           }}
-          className="group flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+          className="group flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
         >
           {brandContent}
         </a>
@@ -65,7 +65,7 @@ export function Header({ variant, onNavigate }: HeaderProps) {
         {variant === 'admin' && (
           <div className="flex shrink-0 items-center gap-4">
             <span
-              className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-amber-900 whitespace-nowrap sm:text-xs"
+              className="inline-flex items-center rounded-md border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-teal-900 whitespace-nowrap sm:text-xs"
               aria-label="Mode Admin atau Panitia"
             >
               ADMIN / PANITIA
@@ -76,7 +76,7 @@ export function Header({ variant, onNavigate }: HeaderProps) {
                 e.preventDefault();
                 onNavigate?.('/');
               }}
-              className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-blue-700 whitespace-nowrap sm:inline-block"
+              className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-teal-700 whitespace-nowrap sm:inline-block"
             >
               Beranda
             </a>
@@ -89,7 +89,7 @@ export function Header({ variant, onNavigate }: HeaderProps) {
             className="flex shrink-0 items-center gap-5"
           >
             <span className="hidden text-xs font-semibold text-slate-500 whitespace-nowrap md:inline-block">
-              {SCHOOL_INFO.schoolNameTitle} · {SCHOOL_INFO.location}
+              {SCHOOL_INFO.gatewayTagline}
             </span>
             <a
               href="/admin"
@@ -97,7 +97,7 @@ export function Header({ variant, onNavigate }: HeaderProps) {
                 e.preventDefault();
                 onNavigate?.('/admin');
               }}
-              className="text-sm font-semibold text-blue-700 transition-colors hover:text-blue-900 hover:underline underline-offset-4 whitespace-nowrap"
+              className="text-sm font-semibold text-teal-700 transition-colors hover:text-teal-900 hover:underline underline-offset-4 whitespace-nowrap"
             >
               Panel Admin
             </a>
